@@ -1,0 +1,1101 @@
+[autorun]
+open=R_J_Launcher.exe
+
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PE Progress Tracker — S1</title>
+<style>
+:root{
+  --navy:#0f2b46; --blue:#1565c0; --sky:#e8f2fb; --gold:#f5a623;
+  --green:#2e7d32; --red:#c62828; --grey:#f4f6f8; --line:#d6dee6;
+}
+*{box-sizing:border-box;font-family:'Segoe UI',system-ui,Arial,sans-serif}
+body{margin:0;background:var(--grey);color:#1b2733}
+header{background:var(--navy);color:#fff;padding:14px 18px;display:flex;
+  align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+header h1{margin:0;font-size:20px}
+.badge{background:var(--gold);color:#0f2b46;padding:4px 10px;border-radius:20px;
+  font-size:12px;font-weight:700}
+main{max-width:1000px;margin:18px auto;padding:0 14px 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;
+  padding:18px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+h2{margin:0 0 12px;color:var(--navy);font-size:20px}
+h3{margin:14px 0 6px;color:var(--blue);font-size:16px}
+label{display:block;font-weight:600;margin:12px 0 4px;font-size:14px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);
+  border-radius:8px;font-size:15px;background:#fff}
+textarea{min-height:70px;resize:vertical}
+button{cursor:pointer;border:0;border-radius:10px;padding:11px 16px;
+  font-size:15px;font-weight:600;background:var(--blue);color:#fff}
+button:hover{filter:brightness(1.1)}
+button.ghost{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+button.gold{background:var(--gold);color:#0f2b46}
+button.danger{background:var(--red)}
+button.small{padding:6px 11px;font-size:13px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.tile{background:var(--sky);border:2px solid #bcd8f0;border-radius:14px;
+  padding:20px 14px;text-align:center;font-weight:700;color:var(--navy);
+  cursor:pointer;font-size:16px;transition:.15s}
+.tile:hover{background:var(--blue);color:#fff;transform:translateY(-2px)}
+.tile .em{display:block;font-size:30px;margin-bottom:6px}
+.sc-item{background:var(--sky);border-radius:8px;padding:10px;margin:8px 0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{padding:8px 12px;border:2px solid var(--line);border-radius:20px;
+  background:#fff;font-size:14px;cursor:pointer}
+.chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.chip.yes.on{background:var(--green);border-color:var(--green)}
+.chip.no.on{background:var(--red);border-color:var(--red)}
+.rate{display:flex;gap:6px;flex-wrap:wrap}
+.rate button{background:#fff;color:#1b2733;border:2px solid var(--line);
+  min-width:74px;font-size:13px;padding:9px 6px}
+.rate button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border:1px solid var(--line);padding:8px;text-align:left}
+th{background:var(--sky);color:var(--navy)}
+.note{background:#fff8e1;border-left:5px solid var(--gold);padding:10px;
+  border-radius:6px;font-size:14px;margin:10px 0}
+.err{background:#ffebee;border-left:5px solid var(--red);padding:10px;
+  border-radius:6px;font-size:14px;margin:10px 0}
+.ok{background:#e8f5e9;border-left:5px solid var(--green);padding:10px;
+  border-radius:6px;font-size:14px;margin:10px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.hide{display:none}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--line)}
+.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.lesson-btn{text-align:left;background:#fff;border:2px solid var(--line);
+  color:var(--navy);width:100%;margin-bottom:8px}
+.lesson-btn:hover{border-color:var(--blue)}
+.small-txt{font-size:13px;color:#5b6b7b}
+footer{text-align:center;padding:14px;color:#5b6b7b;font-size:12px}
+@media(max-width:600px){.rate button{min-width:60px;font-size:12px}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🏅 PE Progress Tracker <span class="small-txt" style="color:#bcd8f0">S1</span></h1>
+  <div class="row" id="userBar"></div>
+</header>
+
+<main id="app"></main>
+<footer>PE Progress Tracker • Curriculum for Excellence • Your answers are private to you and your PE teacher.</footer>
+
+<script>
+/* ============================================================
+   1. CURRICULUM DATA  (from S1 Curriculum Planner)
+   ============================================================ */
+const CURRICULUM = {
+ football:{name:"Football",emoji:"⚽",
+  desc:"Develop passing, dribbling, heading and shooting plus attacking and defending responsibilities.",
+  eo:"HWB 2-21a/3-21a/4-21a • 2-23a/3-23a/4-23a • 2-24a/3-24a/4-24a",
+  lessons:[
+   {n:1,t:"Passing and Control",li:"To develop basic passing and control.",
+    sc:["Pass accurately to a partner.","Control ball on first touch.","Keep head up."],
+    L2:"I can pass to a teammate over short distances with accuracy.",
+    L3:"I can pass over different distances and choose when to pass or dribble.",
+    L4:"I can time and weight passes to support team attacks and tactics.",
+    diff:"Emerging: Stationary passing • Developing: Passing while moving • Secure: One-touch passing",
+    skills:["Balance and control","Gross & fine motor skills","Rhythm and timing","Focus and concentration","Communication"]},
+   {n:2,t:"Dribbling",li:"To develop dribbling with control.",
+    sc:["Keep the ball close.","Use both feet.","Change direction safely."],
+    L2:"Dribbles with control in space.",L3:"Dribbles while evading defenders.",L4:"Uses feints and pace to beat a defender.",
+    diff:"Emerging: Close control in space • Developing: With a passive defender • Secure: Beat an active defender",
+    skills:["Gross & fine motor skills","Balance and control","Focus and concentration","Spatial awareness","Co-operation","Creativity"]},
+   {n:3,t:"Shooting",li:"To practise shooting technique.",
+    sc:["Use correct stance.","Strike with laces/inside.","Aim for corners."],
+    L2:"Attempts accurate shots.",L3:"Shoots on target regularly.",L4:"Shoots under pressure in games.",
+    diff:"Emerging: Stationary shots • Developing: Moving ball • Secure: Shooting under mild pressure",
+    skills:["Gross & fine motor skills","Balance and control","Focus and concentration","Spatial awareness","Co-operation","Creativity"]},
+   {n:4,t:"Passing and Moving",li:"To combine passing and moving into space.",
+    sc:["Pass and move.","Support teammates.","Create passing options."],
+    L2:"Passes and moves in drills.",L3:"Links passes in games.",L4:"Uses movement tactically to create space.",
+    diff:"Emerging: Guided passing • Developing: Small-sided • Secure: Full competitive",
+    skills:["Gross & fine motor skills","Balance and control","Focus and concentration","Spatial awareness","Co-operation","Creativity"]},
+   {n:5,t:"Defending & Tackling",li:"To develop defending stance and tackling.",
+    sc:["Stay low and balanced.","Time tackle safely.","Regain possession."],
+    L2:"Attempts tackles safely.",L3:"Tackles successfully in small games.",L4:"Tackles consistently in competitive play.",
+    diff:"Emerging: 1v1 shadowing • Developing: Controlled tackling • Secure: Tackling under pressure",
+    skills:["Gross & fine motor skills","Balance and control","Focus and concentration","Spatial awareness","Co-operation","Creativity"]},
+   {n:6,t:"Attacking Play",li:"To develop teamwork in attack.",
+    sc:["Communicate.","Support play.","Link skills effectively."],
+    L2:"Plays in pairs.",L3:"Works as a team in small-sided games.",L4:"Executes tactical attacking moves.",
+    diff:"Emerging: 2v1 support • Developing: Small team link-up • Secure: Competitive attack",
+    skills:["Gross & fine motor skills","Balance and control","Focus and concentration","Spatial awareness","Co-operation","Creativity","Decision making"]},
+   {n:7,t:"Heading",li:"To improve heading technique.",
+    sc:["Use forehead.","Time jump.","Direct ball accurately."],
+    L2:"Attempts heading safely.",L3:"Wins headers in drills.",L4:"Uses heading in competitive games.",
+    diff:"Emerging: Stationary ball • Developing: Tossed ball • Secure: Contested header",
+    skills:["Gross & fine motor skills","Balance and control","Focus and concentration","Spatial awareness","Co-operation","Decision making"]},
+   {n:8,t:"Small Sided Games",li:"To apply skills in small-sided games.",
+    sc:["Use passing, dribbling, shooting.","Defend as a team.","Apply tactics."],
+    L2:"Participates in small-sided games.",L3:"Demonstrates basic tactical awareness.",L4:"Applies tactics consistently.",
+    diff:"Emerging: 4v4 • Developing: 5v5 • Secure: Full-sided",
+    skills:["Balance and control","Gross & fine motor skills","Rhythm and timing","Focus and concentration","Communication"]}
+  ]},
+
+ rugby:{name:"Touch Rugby",emoji:"🏉",
+  desc:"Passing, catching, evasion, two-handed touch, roll-ball, attacking and defending.",
+  eo:"HWB 2-21a/3-21a/4-21a • 2-23a • 2-24a • 2-25a",
+  lessons:[
+   {n:1,t:"Rules & Safety",li:"To understand basic rules and safety of touch rugby.",
+    sc:["Follow rules.","Use safe tagging.","Respect opponents."],
+    L2:"Play with reminders.",L3:"Apply rules independently.",L4:"Model safe play.",
+    diff:"Emerging: Teacher prompts • Developing: Peer reminders • Secure: Independent",
+    skills:["Responsibility & leadership","Respect & tolerance"]},
+   {n:2,t:"Passing",li:"To learn and apply correct passing technique.",
+    sc:["Pass backwards.","Use two hands.","Communicate with teammate."],
+    L2:"Pass in drills.",L3:"Pass in small games.",L4:"Pass accurately under pressure.",
+    diff:"Emerging: Stationary • Developing: Moving • Secure: Defended",
+    skills:["Communication","Coordination & fluency","Rhythm & timing","Focus & concentration"]},
+   {n:3,t:"Receiving the Ball",li:"To develop receiving skills.",
+    sc:["Hands ready.","Move onto ball.","Retain possession."],
+    L2:"Catch in drills.",L3:"Catch on the move.",L4:"Catch under pressure.",
+    diff:"Emerging: Stationary • Developing: Jogging • Secure: Defended",
+    skills:["Communication","Coordination & fluency","Rhythm & timing","Focus & concentration"]},
+   {n:4,t:"Evasion Skills",li:"To practise evasion skills.",
+    sc:["Use side steps.","Change speed.","Avoid tags."],
+    L2:"Attempt dodge.",L3:"Evade in drills.",L4:"Evade in games.",
+    diff:"Emerging: Walk/jog • Developing: Medium pace • Secure: Full speed",
+    skills:["Rhythm & timing","Speed","Decision making","Creativity"]},
+   {n:5,t:"Tagging Technique",li:"To introduce tagging technique.",
+    sc:["Correct hand placement.","Stay balanced.","Reposition after tag."],
+    L2:"Attempt tags.",L3:"Safe tagging.",L4:"Effective in game.",
+    diff:"Emerging: Slow pace • Developing: 1v1 • Secure: Game play",
+    skills:["Balance & control","Rhythm & timing","Decision making"]},
+   {n:6,t:"Roll-ball",li:"To practise the roll-ball.",
+    sc:["Place ball correctly.","Teammate ready.","Restart fairly."],
+    L2:"Attempt roll-ball.",L3:"Roll-ball consistently.",L4:"Roll-ball under pressure.",
+    diff:"Emerging: Teacher-led • Developing: Peer prompts • Secure: Independent",
+    skills:["Coordination & fluency","Speed","Communication"]},
+   {n:7,t:"Combining Skills",li:"To combine skills in small-sided games.",
+    sc:["Pass backwards.","Run into space.","Support teammates."],
+    L2:"Use skills in drills.",L3:"Apply in conditioned games.",L4:"Use tactically in play.",
+    diff:"Emerging: 3v3 • Developing: 5v5 • Secure: 6v6",
+    skills:["Decision making","Problem solving","Coordination & fluency","Speed"]},
+   {n:8,t:"Class Games",li:"To compete in class touch rugby games.",
+    sc:["Use teamwork.","Apply skills.","Respect others."],
+    L2:"Participate fairly.",L3:"Apply skills consistently.",L4:"Play tactically.",
+    diff:"Emerging: Supported • Developing: Semi-independent • Secure: Independent",
+    skills:["Responsibility & leadership","Respect & tolerance","Decision making","Confidence & self-esteem","Problem solving","Communication"]}
+  ]},
+
+ badminton:{name:"Badminton",emoji:"🏸",
+  desc:"Serving, clears, drop shots, net play, smash, footwork and tactics.",
+  eo:"HWB 2-21a/3-21a/4-21a • 2-23a/3-23a/4-23a",
+  lessons:[
+   {n:1,t:"Serving",li:"To perform underarm serve correctly.",
+    sc:["Stance + grip.","Contact below waist.","Consistency over net."],
+    L2:"Attempts serve.",L3:"Consistent in drills.",L4:"Places tactically.",
+    diff:"Emerging: Short court • Developing: Full court • Secure: Tactical placement",
+    skills:["Kinaesthetic awareness","Balance and control","Coordination and fluency","Rhythm and timing","Decision making"]},
+   {n:2,t:"Overhead Clears",li:"To develop the forehand clear.",
+    sc:["Correct grip.","High + deep flight.","Recovery position."],
+    L2:"Attempts clear.",L3:"Consistent in drills.",L4:"Tactical clears in rallies.",
+    diff:"Emerging: Shuttle fed • Developing: Partner rally • Secure: Full rally",
+    skills:["Kinaesthetic awareness","Balance and control","Coordination and fluency","Cue recognition","Decision making"]},
+   {n:3,t:"Drop Shot",li:"To develop the drop shot.",
+    sc:["Light contact.","Shuttle lands near net.","Deception."],
+    L2:"Attempts.",L3:"Consistent in drills.",L4:"Tactical in rallies.",
+    diff:"Emerging: Fed shuttles • Developing: Partner drill • Secure: Game rallies",
+    skills:["Kinaesthetic awareness","Coordination and fluency","Sequential thinking","Problem solving","Creativity"]},
+   {n:4,t:"Net Play",li:"To develop net play.",
+    sc:["Net shots controlled.","Anticipate opponent.","Quick reactions."],
+    L2:"Attempts shot.",L3:"Consistent.",L4:"Tactical net play.",
+    diff:"Emerging: Fed shuttles • Developing: Drills • Secure: Game rallies",
+    skills:["Kinaesthetic awareness","Balance and control","Cue recognition","Multi-processing","Decision making"]},
+   {n:5,t:"Smash",li:"To develop smash technique.",
+    sc:["Overhead action.","Power from jump.","Shuttle downwards."],
+    L2:"Attempts smash.",L3:"Smash in rallies.",L4:"Tactical smash.",
+    diff:"Emerging: Fed shuttle • Developing: Partner drill • Secure: Game rallies",
+    skills:["Kinaesthetic awareness","Balance and control","Gross & fine motor skills","Prioritising","Decision making"]},
+   {n:6,t:"Footwork",li:"To refine footwork and movement.",
+    sc:["Move quickly.","Return to base.","Balance."],
+    L2:"Moves with support.",L3:"Consistent in rallies.",L4:"Tactical movement.",
+    diff:"Emerging: Shadow drills • Developing: Multi-shuttle • Secure: Game rallies",
+    skills:["Kinaesthetic awareness","Balance and control","Rhythm and timing","Focus and concentration"]},
+   {n:7,t:"Backhand Clear",li:"To develop the backhand clear.",
+    sc:["Backhand grip.","Lift shuttle high.","Consistency."],
+    L2:"Attempts.",L3:"Uses in rallies.",L4:"Tactical use in games.",
+    diff:"Emerging: Fed shuttles • Developing: Partner drill • Secure: Game rallies",
+    skills:["Kinaesthetic awareness","Coordination and fluency","Cue recognition","Problem solving"]},
+   {n:8,t:"Game Play / Tactics",li:"To apply skills and tactics in competitive games.",
+    sc:["Use a variety of shots.","Apply tactics.","Communicate in doubles."],
+    L2:"Plays simple games.",L3:"Uses tactics.",L4:"Advanced tactical play.",
+    diff:"Emerging: Half-court • Developing: Singles • Secure: Doubles/tournament",
+    skills:["Decision making","Problem solving","Multi-processing","Creativity","Communication"]}
+  ]},
+
+ gymnastics:{name:"Gymnastics",emoji:"🤸",
+  desc:"Balances, rolls, jumps, travel, sequences, apparatus, rhythm and timing.",
+  eo:"HWB 2-21a/3-21a/4-21a • 2-23a/3-23a/4-23a",
+  lessons:[
+   {n:1,t:"Basic Balances",li:"To perform basic balances.",
+    sc:["Balance on large body parts.","Show stillness.","Controlled exit."],
+    L2:"Holds balances briefly.",L3:"Holds balances consistently.",L4:"Combines balances in a sequence.",
+    diff:"Emerging: Teacher support • Developing: Independent balances • Secure: Balance combinations",
+    skills:["Flexibility","Core stability & strength","Kinaesthetic awareness","Balance & control","Confidence & self-esteem"]},
+   {n:2,t:"Partner Balances",li:"To explore partner balances.",
+    sc:["Communicate with partner.","Share weight safely.","Show stability."],
+    L2:"Attempts simple balances.",L3:"Performs with partner.",L4:"Creates complex balances.",
+    diff:"Emerging: Teacher-led • Developing: Symmetrical balances • Secure: Complex partner work",
+    skills:["Flexibility","Core stability & strength","Balance & control","Creativity","Communication"]},
+   {n:3,t:"Travelling",li:"To develop travelling movements.",
+    sc:["Use rolls + jumps.","Show variety.","Controlled landings."],
+    L2:"Performs basic rolls.",L3:"Links rolls + jumps.",L4:"Combines into sequences.",
+    diff:"Emerging: One roll • Developing: Roll + jump • Secure: Linked sequence",
+    skills:["Flexibility","Kinaesthetic awareness","Creativity","Coordination & fluency"]},
+   {n:4,t:"Rolls",li:"To perform rolls (forward/backward).",
+    sc:["Tuck head.","Push with legs.","Controlled exit."],
+    L2:"Attempts basic roll.",L3:"Performs smoothly.",L4:"Combines rolls in sequence.",
+    diff:"Emerging: Teacher-supported • Developing: Independent rolls • Secure: Linked rolls",
+    skills:["Flexibility","Kinaesthetic awareness","Confidence & self-esteem","Coordination & fluency"]},
+   {n:5,t:"Jumping & Landing",li:"To develop jumping and landing.",
+    sc:["Correct take-off.","Controlled flight.","Safe landing."],
+    L2:"Jumps safely.",L3:"Adds height/distance.",L4:"Combines into sequences.",
+    diff:"Emerging: Small jumps • Developing: Tuck/star • Secure: Combination jumps",
+    skills:["Balance & control","Kinaesthetic awareness","Creativity","Coordination & fluency"]},
+   {n:6,t:"Sequences",li:"To link movements into sequences.",
+    sc:["Combine balances, rolls, jumps.","Show fluency.","Controlled transitions."],
+    L2:"Creates short sequence.",L3:"Combines skills fluently.",L4:"Creative sequences with flow.",
+    diff:"Emerging: 3 skills • Developing: 5–6 skills • Secure: Full routine",
+    skills:["Balance & control","Creativity","Confidence & self-esteem","Responsibility & leadership"]},
+   {n:7,t:"Using Apparatus",li:"To explore apparatus.",
+    sc:["Travel safely.","Show control.","Use variety."],
+    L2:"Uses apparatus safely.",L3:"Performs basic sequence.",L4:"Combines advanced moves.",
+    diff:"Emerging: Bench • Developing: Box • Secure: Full apparatus routine",
+    skills:["Balance & control","Kinaesthetic awareness","Creativity","Responsibility & leadership"]},
+   {n:8,t:"Rhythm & Timing",li:"To develop rhythm and timing.",
+    sc:["Move in time.","Synchronise with partner.","Show fluency."],
+    L2:"Attempts rhythm.",L3:"Performs consistently.",L4:"Combines with sequences.",
+    diff:"Emerging: Solo timing • Developing: Pair timing • Secure: Group routine",
+    skills:["Decision making","Balance & control","Creativity","Coordination & fluency"]}
+  ]},
+
+ dance:{name:"Social Dance",emoji:"💃",
+  desc:"Scottish social dance — steps, formations, rhythm, partner work and full dances.",
+  eo:"EXA 2-08a, EXA 3-08a, EXA 4-08a",
+  lessons:[
+   {n:1,t:"Gay Gordons",li:"To learn the Gay Gordons.",
+    sc:["Hold partner correctly.","Use skip-change.","Maintain rhythm."],
+    L2:"Walk steps.",L3:"Skip-change with music.",L4:"Full dance with fluency.",
+    diff:"Emerging: Walk only • Developing: Skip-change • Secure: Full tempo",
+    skills:["Rhythm & timing","Coordination & fluency","Respect & tolerance","Confidence & self-esteem"]},
+   {n:2,t:"Dashing White Sergeant",li:"To learn the Dashing White Sergeant.",
+    sc:["Work in threes.","Maintain rhythm.","Travel correctly."],
+    L2:"Move in threes.",L3:"Skip-change with group.",L4:"Full dance with fluency.",
+    diff:"Emerging: Walk • Developing: Slow tempo • Secure: Full tempo",
+    skills:["Rhythm & timing","Coordination & fluency","Respect & tolerance","Confidence & self-esteem"]},
+   {n:3,t:"Strip the Willow",li:"To learn Strip the Willow.",
+    sc:["Use correct hold.","Maintain rhythm.","Rotate smoothly through the set."],
+    L2:"With guidance.",L3:"With fluency.",L4:"Independent full dance.",
+    diff:"Emerging: Walk steps • Developing: Slow tempo • Secure: Full tempo",
+    skills:["Rhythm & timing","Coordination & fluency","Respect & tolerance","Confidence & self-esteem"]},
+   {n:4,t:"Eightsome Reel",li:"To perform the Eightsome Reel.",
+    sc:["Remember sequence.","Keep timing.","Work as a set."],
+    L2:"Teacher prompts.",L3:"Peer reminders.",L4:"Independent.",
+    diff:"Emerging: Guided • Developing: Semi-independent • Secure: Independent",
+    skills:["Rhythm & timing","Coordination & fluency","Respect & tolerance","Confidence & self-esteem"]},
+   {n:5,t:"Canadian Barn Dance",li:"To learn the Canadian Barn Dance.",
+    sc:["Hold partner correctly.","Use skip-change.","Maintain rhythm."],
+    L2:"Walk steps.",L3:"Skip-change with music.",L4:"Full dance with fluency.",
+    diff:"Emerging: Walk only • Developing: Skip-change • Secure: Full tempo",
+    skills:["Rhythm & timing","Coordination & fluency","Respect & tolerance","Confidence & self-esteem"]},
+   {n:6,t:"St Bernard's Waltz",li:"To learn the St Bernard's Waltz.",
+    sc:["Hold partner correctly.","Use skip-change.","Maintain rhythm."],
+    L2:"Walk steps.",L3:"Skip-change with music.",L4:"Full dance with fluency.",
+    diff:"Emerging: Walk only • Developing: Skip-change • Secure: Full tempo",
+    skills:["Rhythm & timing","Coordination & fluency","Respect & tolerance","Confidence & self-esteem"]}
+  ]},
+
+ fitness:{name:"Fitness",emoji:"💪",
+  desc:"Components of fitness, circuits, endurance, strength, speed, monitoring and planning.",
+  eo:"HWB 2-22a • 2-23a • 2-24a • 2-25a • 2-27a (and 3rd/4th level)",
+  lessons:[
+   {n:1,t:"Warm Ups & Cool Downs",li:"To understand why warm-up and cool-down are important.",
+    sc:["Perform a full warm-up.","Identify reasons for warming up.","Demonstrate a cool-down."],
+    L2:"Complete guided warm-up.",L3:"Lead a simple warm-up.",L4:"Adapt warm-up for the activity.",
+    diff:"Emerging: Follow teacher • Developing: Help lead • Secure: Lead group",
+    skills:["Confidence & self-esteem","Responsibility & leadership"]},
+   {n:2,t:"Components of Fitness",li:"To explore components of fitness.",
+    sc:["Identify key components.","Match exercises to components.","Apply to activities."],
+    L2:"Recall basic components.",L3:"Apply to drills.",L4:"Apply to games.",
+    diff:"Emerging: Recall terms • Developing: Match exercises • Secure: Explain applications",
+    skills:["Confidence & self-esteem","Responsibility & leadership","Decision making"]},
+   {n:3,t:"Cardiovascular Endurance",li:"To develop cardiovascular endurance.",
+    sc:["Work continuously.","Maintain pace.","Monitor effort."],
+    L2:"Complete 6–8 minutes.",L3:"Maintain a steady pace.",L4:"Apply in circuits.",
+    diff:"Emerging: Short effort • Developing: Continuous run • Secure: Interval/circuit",
+    skills:["Stamina","Determination & resilience"]},
+   {n:4,t:"Muscular Endurance",li:"To develop muscular endurance.",
+    sc:["Perform bodyweight reps.","Keep correct technique.","Work for time."],
+    L2:"Complete guided reps.",L3:"Maintain technique.",L4:"Apply in circuits.",
+    diff:"Emerging: Few reps • Developing: Full set • Secure: Multiple sets",
+    skills:["Core stability & strength","Determination & resilience"]},
+   {n:5,t:"Strength",li:"To develop strength.",
+    sc:["Perform strength exercises.","Use safe technique.","Apply progressive overload."],
+    L2:"Lift light loads.",L3:"Maintain form.",L4:"Apply overload.",
+    diff:"Emerging: Bodyweight • Developing: Controlled reps • Secure: Progressive sets",
+    skills:["Core stability & strength","Responsibility & leadership"]},
+   {n:6,t:"Speed",li:"To develop speed.",
+    sc:["Sprint effectively.","Maintain form.","React quickly."],
+    L2:"Sprint a short distance.",L3:"Sprint with a start.",L4:"Sprint under pressure.",
+    diff:"Emerging: 10m sprint • Developing: 20m sprint • Secure: Sprint with reaction",
+    skills:["Speed","Rhythm & timing"]},
+   {n:7,t:"Monitoring",li:"To monitor and record fitness.",
+    sc:["Take baseline test.","Record results.","Interpret data."],
+    L2:"Record scores.",L3:"Compare results.",L4:"Explain outcomes.",
+    diff:"Emerging: Record only • Developing: Compare to norms • Secure: Analyse strengths",
+    skills:["Responsibility & leadership","Decision making"]},
+   {n:8,t:"Planning a Fitness Circuit",li:"To plan a personal circuit.",
+    sc:["Select relevant exercises.","Balance components.","Work safely."],
+    L2:"Copy a circuit.",L3:"Adapt a circuit.",L4:"Design own circuit.",
+    diff:"Emerging: Follow set plan • Developing: Adapt stations • Secure: Full design",
+    skills:["Responsibility & leadership","Decision making","Problem solving"]}
+  ]},
+
+ basketball:{name:"Basketball",emoji:"🏀",
+  desc:"Passing, dribbling, set shots, lay-ups, defending, rebounding and tactics.",
+  eo:"HWB 2-21a • 2-23a • 3-21a",
+  lessons:[
+   {n:1,t:"Passing",li:"To develop basic passing and catching.",
+    sc:["Pass accurately.","Receive cleanly.","Stay balanced."],
+    L2:"Pass + catch with a partner.",L3:"Pass on the move.",L4:"Pass under pressure.",
+    diff:"Emerging: Stationary pass • Developing: Pass on move • Secure: Quick passes",
+    skills:["Coordination and fluency","Rhythm and timing","Gross & fine motor skills","Decision making","Problem solving"]},
+   {n:2,t:"Dribbling",li:"To dribble with control.",
+    sc:["Keep control.","Change direction.","Keep head up."],
+    L2:"Stationary dribble.",L3:"Dribble moving.",L4:"Dribble under pressure.",
+    diff:"Emerging: Stationary • Developing: On move • Secure: Under defence",
+    skills:["Coordination and fluency","Rhythm and timing","Gross & fine motor skills","Decision making"]},
+   {n:3,t:"Set Shooting",li:"To shoot from close range.",
+    sc:["Correct stance.","Shoot accurately.","Follow through."],
+    L2:"Attempt shot.",L3:"Consistent short-range.",L4:"Score under mild defence.",
+    diff:"Emerging: Stationary shots • Developing: On move • Secure: Defended",
+    skills:["Coordination and fluency","Rhythm and timing","Gross & fine motor skills","Focus and concentration"]},
+   {n:4,t:"Lay-up Shots",li:"To perform lay-ups with correct steps.",
+    sc:["Correct footwork.","Control approach.","Use correct hand."],
+    L2:"Guided lay-up.",L3:"Independent lay-up.",L4:"Lay-up under pressure.",
+    diff:"Emerging: Step-by-step • Developing: On move • Secure: Defended",
+    skills:["Coordination and fluency","Rhythm and timing","Gross & fine motor skills","Decision making"]},
+   {n:5,t:"Defending",li:"To defend with correct stance and footwork.",
+    sc:["Stay low.","Move laterally.","React to opponent."],
+    L2:"Stationary defence.",L3:"Move with opponent.",L4:"Pressure in play.",
+    diff:"Emerging: On spot • Developing: Shadow opponent • Secure: Full defence",
+    skills:["Coordination and fluency","Decision making","Problem solving","Focus and concentration"]},
+   {n:6,t:"Rebounding",li:"To rebound defensively.",
+    sc:["Position correctly.","Time jump.","Secure ball."],
+    L2:"Stationary rebound.",L3:"Moving rebound.",L4:"Box out + secure.",
+    diff:"Emerging: Stationary jump • Developing: Moving • Secure: Contested rebound",
+    skills:["Coordination and fluency","Rhythm and timing","Decision making"]},
+   {n:7,t:"Mid Range Shooting",li:"To shoot mid-range in games.",
+    sc:["Correct form.","Shoot consistently.","Adjust to pressure."],
+    L2:"Attempt mid-range shots.",L3:"Score consistently in drills.",L4:"Score under pressure using jab/step-back.",
+    diff:"Emerging: Stationary • Developing: On move • Secure: Defended",
+    skills:["Coordination and fluency","Decision making","Problem solving"]},
+   {n:8,t:"Game Play / Tactics",li:"To combine offence and defence in games.",
+    sc:["Use core skills.","Communicate.","Apply tactics."],
+    L2:"Skills in drills.",L3:"Mini-games.",L4:"Full-sided with tactics.",
+    diff:"Emerging: Small-sided • Developing: Half-court • Secure: Full court",
+    skills:["Decision making","Problem solving","Communication","Rhythm and timing"]}
+  ]},
+
+ volleyball:{name:"Volleyball",emoji:"🏐",
+  desc:"Serving, volley (set), dig, rallying, movement, positioning and games.",
+  eo:"HWB 2-21a/3-21a/4-21a • 2-23a/3-23a/4-23a",
+  lessons:[
+   {n:1,t:"Underhand Serve",li:"To develop the underhand serve.",
+    sc:["Hold ball correctly.","Strike with palm.","Serve over net."],
+    L2:"Serves with guidance.",L3:"Consistently clears the net.",L4:"Serves tactically into space.",
+    diff:"Emerging: Short serve • Developing: Full-court serve • Secure: Targeted serves",
+    skills:["Kinaesthetic awareness","Gross & fine motor skills","Decision making"]},
+   {n:2,t:"Volley Pass (Set)",li:"To develop basic volley (set) technique.",
+    sc:["Use correct hand shape.","Extend arms upward.","Direct ball accurately."],
+    L2:"Performs basic volley in isolation.",L3:"Uses volley in rallies.",L4:"Applies volley in small games.",
+    diff:"Emerging: Stationary volley • Developing: Partner volley • Secure: Moving volley",
+    skills:["Kinaesthetic awareness","Gross & fine motor skills","Decision making"]},
+   {n:3,t:"Rallying",li:"To improve rallying with control.",
+    sc:["Maintain rallies with partner.","Use volley consistently.","Move to adjust position."],
+    L2:"Sustains short rallies.",L3:"Rallies under limited pressure.",L4:"Rallies in competitive games.",
+    diff:"Emerging: 2–3 hits • Developing: 4–6 hits • Secure: Continuous rally",
+    skills:["Kinaesthetic awareness","Communication","Rhythm & timing","Decision making"]},
+   {n:4,t:"Dig (Forearm Pass)",li:"To introduce the forearm pass (dig).",
+    sc:["Correct arm position.","Move feet to ball.","Direct pass upward."],
+    L2:"Executes dig in isolation.",L3:"Uses dig in practice rallies.",L4:"Applies dig in a game.",
+    diff:"Emerging: Stationary dig • Developing: Partner dig • Secure: Dig from serve",
+    skills:["Kinaesthetic awareness","Gross & fine motor skills","Decision making"]},
+   {n:5,t:"Volley + Dig Combination",li:"To combine volley and dig in play.",
+    sc:["Alternate between skills.","Communicate with partner.","Sustain rallies."],
+    L2:"Combines 2 skills in a drill.",L3:"Combines in a small game.",L4:"Uses effectively in gameplay.",
+    diff:"Emerging: Drill-based • Developing: Small-sided game • Secure: Full rally with tactics",
+    skills:["Kinaesthetic awareness","Communication","Rhythm & timing","Decision making"]},
+   {n:6,t:"Overhand Serve",li:"To introduce the overhand serve.",
+    sc:["Ball toss consistent.","Strike with open hand.","Serve over net."],
+    L2:"Attempts overhand serve.",L3:"Clears net under guidance.",L4:"Consistently accurate serves.",
+    diff:"Emerging: Basic toss/strike • Developing: Half-court serve • Secure: Full-court serve",
+    skills:["Kinaesthetic awareness","Gross & fine motor skills","Speed","Decision making"]},
+   {n:7,t:"Movement & Positioning",li:"To develop movement and positioning.",
+    sc:["Move to ball quickly.","Anticipate play.","Cover court."],
+    L2:"Moves with guidance.",L3:"Anticipates ball in rallies.",L4:"Positions tactically in a game.",
+    diff:"Emerging: Teacher cues • Developing: Small-sided game • Secure: Full game",
+    skills:["Kinaesthetic awareness","Communication","Rhythm & timing","Decision making"]},
+   {n:8,t:"Small-Sided Games",li:"To apply skills in small-sided games.",
+    sc:["Use volley + dig.","Communicate effectively.","Score points in a rally."],
+    L2:"Applies basic skills in game.",L3:"Uses skills under pressure.",L4:"Applies with tactics.",
+    diff:"Emerging: 2v2 • Developing: 3v3 • Secure: 4v4",
+    skills:["Kinaesthetic awareness","Communication","Decision making","Rhythm & timing"]}
+  ]},
+
+ dodgeball:{name:"Dodgeball",emoji:"🎯",
+  desc:"Throwing, dodging, catching, teamwork, strategy and tournament play.",
+  eo:"HWB 2-21a/3-21a/4-21a • 2-23a/3-23a/4-23a",
+  lessons:[
+   {n:1,t:"Basic Rules",li:"To learn the basic rules and safe play.",
+    sc:["Follow safety rules.","Respect opponents.","Stay in play area."],
+    L2:"Play with reminders.",L3:"Apply rules independently.",L4:"Model safe play.",
+    diff:"Emerging: Teacher prompts • Developing: Peer reminders • Secure: Independent",
+    skills:["Respect & tolerance","Responsibility & leadership"]},
+   {n:2,t:"Throwing",li:"To develop basic throwing technique.",
+    sc:["Step into throw.","Use overarm action.","Aim accurately."],
+    L2:"Attempt throw.",L3:"Throw with aim.",L4:"Accurate, powerful throws.",
+    diff:"Emerging: Short throws • Developing: Medium • Secure: Long/accurate",
+    skills:["Speed","Gross & fine motor skills","Coordination & fluency"]},
+   {n:3,t:"Dodging",li:"To learn effective dodging.",
+    sc:["Move quickly.","Anticipate throws.","Use space."],
+    L2:"Attempt dodge.",L3:"Time movement well.",L4:"Evade under pressure.",
+    diff:"Emerging: Walk/jog • Developing: Quick changes • Secure: Advanced dodges",
+    skills:["Speed","Coordination & fluency","Decision making"]},
+   {n:4,t:"Catching",li:"To practise catching skills.",
+    sc:["Track ball.","Cushion catch.","Stay balanced."],
+    L2:"Attempt catch.",L3:"Catch some balls.",L4:"Consistently catch under pressure.",
+    diff:"Emerging: Soft toss • Developing: Medium throws • Secure: Fast throws",
+    skills:["Speed","Gross & fine motor skills","Coordination & fluency"]},
+   {n:5,t:"Throwing & Dodging Combination",li:"To combine throwing and dodging in small games.",
+    sc:["Apply both skills.","Make decisions.","Stay in play longer."],
+    L2:"Try skills.",L3:"Apply in games.",L4:"Apply under pressure.",
+    diff:"Emerging: 3v3 • Developing: 5v5 • Secure: Full game",
+    skills:["Speed","Coordination & fluency","Decision making"]},
+   {n:6,t:"Teamwork",li:"To develop teamwork.",
+    sc:["Communicate.","Support teammates.","Play fairly."],
+    L2:"Work with help.",L3:"Co-operate.",L4:"Lead team play.",
+    diff:"Emerging: Teacher support • Developing: Small groups • Secure: Team leader",
+    skills:["Communication","Respect & tolerance","Responsibility & leadership"]},
+   {n:7,t:"Dodgeball Strategy",li:"To practise strategies (targeting, protecting).",
+    sc:["Identify opponents.","Use tactics.","Stay organised."],
+    L2:"Follow tactics.",L3:"Apply simple strategy.",L4:"Create strategies.",
+    diff:"Emerging: Simple instructions • Developing: Apply tactics • Secure: Lead strategy",
+    skills:["Communication","Decision making","Problem solving"]},
+   {n:8,t:"Tournament",li:"To apply rules in tournament play.",
+    sc:["Follow rules independently.","Play fairly.","Show sportsmanship."],
+    L2:"Join in.",L3:"Apply rules.",L4:"Model behaviour.",
+    diff:"Emerging: Teacher-led • Developing: Peer support • Secure: Independent",
+    skills:["Respect & tolerance","Responsibility & leadership","Communication","Decision making"]}
+  ]},
+
+ athletics:{name:"Athletics",emoji:"🏃",
+  desc:"Track and field: sprints, pacing, relay, shot put, javelin, jumps and competition.",
+  eo:"HWB 2-21a • 2-22a • 2-23a • 2-24a (and 3rd/4th level)",
+  lessons:[
+   {n:1,t:"Sprint Start",li:"To develop correct sprint start technique.",
+    sc:["Use correct 3-point/standing start.","Explode from blocks/marks.","Maintain balance."],
+    L2:"Attempt start.",L3:"Perform with control.",L4:"Powerful, consistent.",
+    diff:"Emerging: Standing start • Developing: 3-point start • Secure: Block start",
+    skills:["Speed","Rhythm & timing","Gross & fine motor skills"]},
+   {n:2,t:"Sprint Acceleration",li:"To improve sprint acceleration.",
+    sc:["Drive knees forward.","Stay low in first strides.","Increase speed gradually."],
+    L2:"Run with effort.",L3:"Use drive phase.",L4:"Accelerate with power.",
+    diff:"Emerging: Jog start • Developing: Controlled acceleration • Secure: Competitive sprint",
+    skills:["Speed","Rhythm & timing","Gross & fine motor skills"]},
+   {n:3,t:"Pacing",li:"To develop pacing in middle-distance events.",
+    sc:["Start at controlled pace.","Maintain rhythm.","Finish with a sprint."],
+    L2:"Jog continuously.",L3:"Maintain steady pace.",L4:"Show sprint finish.",
+    diff:"Emerging: 400m jog • Developing: 600m steady • Secure: 800m pace",
+    skills:["Stamina","Decision making","Determination & resilience"]},
+   {n:4,t:"Relay",li:"To improve baton passing in relay.",
+    sc:["Use correct hand position.","Pass within zone.","Communicate clearly."],
+    L2:"Pass standing.",L3:"Pass moving.",L4:"Competitive exchange.",
+    diff:"Emerging: Static handover • Developing: Jogging pass • Secure: Sprint exchange",
+    skills:["Rhythm & timing","Coordination & fluency","Communication","Decision making"]},
+   {n:5,t:"Sprint Finish",li:"To improve sprint finish technique.",
+    sc:["Maintain speed.","Dip at line.","Push through fatigue."],
+    L2:"Run to finish.",L3:"Sprint to finish.",L4:"Dip effectively.",
+    diff:"Emerging: Jog finish • Developing: Sprint finish • Secure: Competitive dip",
+    skills:["Determination & resilience","Rhythm & timing","Coordination & fluency"]},
+   {n:6,t:"Track Athletics Competition",li:"To perform in a class track athletics competition.",
+    sc:["Apply sprint and relay techniques.","Show good technique.","Compete fairly."],
+    L2:"Participate.",L3:"Perform well.",L4:"Show resilience.",
+    diff:"Emerging: Short race • Developing: Standard • Secure: Full event",
+    skills:["Speed","Decision making","Determination & resilience","Coordination & fluency"]},
+   {n:7,t:"Shot Put",li:"To develop basic throwing technique (shot put).",
+    sc:["Correct grip.","Power position.","Straight release."],
+    L2:"Attempt technique.",L3:"Perform consistently.",L4:"Refine and coach others.",
+    diff:"Emerging: Standing throw • Developing: Power position • Secure: Glide",
+    skills:["Core stability & strength","Balance & control","Determination & resilience"]},
+   {n:8,t:"Javelin",li:"To develop basic throwing technique (javelin/foam).",
+    sc:["Grip correctly.","3-step approach.","Safe release."],
+    L2:"Attempt safely.",L3:"Use simple approach.",L4:"Apply full approach safely.",
+    diff:"Emerging: Standing throw • Developing: Short approach • Secure: Full run-up",
+    skills:["Core stability & strength","Speed","Balance & control"]},
+   {n:9,t:"Long Jump",li:"To develop long jump take-off.",
+    sc:["Use run-up.","Take off on board.","Land safely."],
+    L2:"Attempt with guidance.",L3:"Perform consistently.",L4:"Apply run-up rhythm.",
+    diff:"Emerging: Short run • Developing: Medium • Secure: Full run-up",
+    skills:["Speed","Rhythm & timing","Balance & control"]},
+   {n:10,t:"Triple Jump",li:"To develop triple jump phases.",
+    sc:["Hop, step, jump.","Maintain rhythm.","Land safely."],
+    L2:"Attempt phases.",L3:"Perform consistently.",L4:"Refine transitions.",
+    diff:"Emerging: Step only • Developing: Hop + step • Secure: Full jump",
+    skills:["Speed","Rhythm & timing","Balance & control"]},
+   {n:11,t:"High Jump",li:"To introduce high jump take-off.",
+    sc:["Correct approach.","Drive knee.","Safe landing."],
+    L2:"Attempt scissors.",L3:"Perform consistently.",L4:"Attempt flop.",
+    diff:"Emerging: Short approach • Developing: Scissors • Secure: Fosbury",
+    skills:["Speed","Rhythm & timing","Balance & control"]},
+   {n:12,t:"Field Athletics Competition",li:"To apply throwing/jumping in competition.",
+    sc:["Attempt a personal best.","Follow rules.","Record results."],
+    L2:"Participate.",L3:"Apply rules consistently.",L4:"Lead event.",
+    diff:"Emerging: Practice only • Developing: Informal comp • Secure: Formal comp",
+    skills:["Speed","Core stability & strength","Balance & control","Determination & resilience"]}
+  ]}
+};
+
+/* Benchmark level options pupils grade themselves against */
+const BENCH = [
+ {v:"Early", l:"Early Level – I'm just starting out"},
+ {v:"First", l:"First Level – I can do it with lots of help"},
+ {v:"L2",    l:"Second Level (L2)"},
+ {v:"L3",    l:"Third Level (L3)"},
+ {v:"L4",    l:"Fourth Level (L4)"}
+];
+
+const SCALE5 = ["1 Very poor","2 Poor","3 OK","4 Good","5 Excellent"];
+const EFFORT  = ["1 Very little","2 A bit","3 Some effort","4 Good effort","5 My very best"];
+const ENJOY   = ["1 Didn't enjoy","2 Not much","3 It was OK","4 Enjoyed it","5 Loved it"];
+
+/* ============================================================
+   2. STORAGE + SEED ACCOUNTS
+   ============================================================ */
+const DB={
+ get(k,d){try{return JSON.parse(localStorage.getItem('pept_'+k))??d}catch(e){return d}},
+ set(k,v){localStorage.setItem('pept_'+k,JSON.stringify(v))}
+};
+function seed(){
+  if(!DB.get('users')){
+    DB.set('users',[
+      {id:'u1',role:'admin',  user:'admin',   pass:'Admin123',   name:'System Administrator', classes:[]},
+      {id:'u2',role:'teacher',user:'tmurray', pass:'Teach123',   name:'Mr Murray',  classes:['1A1','1B2']},
+      {id:'u3',role:'teacher',user:'jsmith',  pass:'Teach123',   name:'Miss Smith', classes:['1C3']},
+      {id:'u4',role:'pupil',  user:'ajones',  pass:'Pupil123',   name:'Alex Jones', cls:'1A1'},
+      {id:'u5',role:'pupil',  user:'bpatel',  pass:'Pupil123',   name:'Bea Patel',  cls:'1A1'},
+      {id:'u6',role:'pupil',  user:'cmack',   pass:'Pupil123',   name:'Callum Mack',cls:'1C3'}
+    ]);
+  }
+  if(!DB.get('entries')) DB.set('entries',[]);
+}
+seed();
+
+let ME=DB.get('session',null);
+let VIEW={page:'home',act:null,lesson:null};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>'e'+Date.now()+Math.random().toString(36).slice(2,7);
+
+/* ============================================================
+   3. RENDER SHELL
+   ============================================================ */
+function render(){
+  const bar=$('userBar');
+  if(!ME){bar.innerHTML='';}
+  else{
+    bar.innerHTML=`<span class="badge">${esc(ME.role.toUpperCase())}</span>
+      <span>${esc(ME.name)}</span>
+      <button class="small ghost" onclick="logout()">Log out</button>`;
+  }
+  const a=$('app');
+  if(!ME){a.innerHTML=loginPage();return;}
+  if(ME.role==='pupil')   a.innerHTML=pupilRouter();
+  if(ME.role==='teacher') a.innerHTML=teacherPage();
+  if(ME.role==='admin')   a.innerHTML=adminPage();
+}
+function logout(){ME=null;DB.set('session',null);VIEW={page:'home'};render();}
+
+/* ============================================================
+   4. LOGIN
+   ============================================================ */
+function loginPage(){
+ return `<div class="card">
+  <h2>Welcome to the PE Progress Tracker</h2>
+  <p class="small-txt">Log in with the username and password your PE teacher gave you.</p>
+  <label>Username</label><input id="lu" autocomplete="username">
+  <label>Password</label><input id="lp" type="password" autocomplete="current-password"
+     onkeydown="if(event.key==='Enter')doLogin()">
+  <div id="lmsg"></div>
+  <div style="margin-top:14px"><button onclick="doLogin()">Log in</button></div>
+ </div>
+ <div class="card">
+  <h3>Demo logins (change these later in the Admin area)</h3>
+  <table>
+   <tr><th>Role</th><th>Username</th><th>Password</th></tr>
+   <tr><td>Administrator</td><td>admin</td><td>Admin123</td></tr>
+   <tr><td>Teacher</td><td>tmurray</td><td>Teach123</td></tr>
+   <tr><td>Teacher</td><td>jsmith</td><td>Teach123</td></tr>
+   <tr><td>Pupil</td><td>ajones</td><td>Pupil123</td></tr>
+  </table>
+ </div>`;
+}
+function doLogin(){
+  const u=$('lu').value.trim().toLowerCase(), p=$('lp').value;
+  const f=DB.get('users',[]).find(x=>x.user.toLowerCase()===u&&x.pass===p);
+  if(!f){$('lmsg').innerHTML='<div class="err">Sorry, that username or password is not right. Try again.</div>';return;}
+  ME=f;DB.set('session',f);VIEW={page:'home'};render();
+}
+
+/* ============================================================
+   5. PUPIL AREA
+   ============================================================ */
+function pupilRouter(){
+  if(VIEW.page==='home')      return pupilHome();
+  if(VIEW.page==='activity')  return activityPage();
+  if(VIEW.page==='lesson')    return lessonForm();
+  if(VIEW.page==='endblock')  return endBlockForm();
+  if(VIEW.page==='myprogress')return myProgress();
+  return pupilHome();
+}
+function go(p,act,les){VIEW={page:p,act:act??VIEW.act,lesson:les??null};window.scrollTo(0,0);render();}
+
+function pupilHome(){
+  const mine=DB.get('entries',[]).filter(e=>e.pupilId===ME.id);
+  let tiles='';
+  for(const k in CURRICULUM){
+    const c=CURRICULUM[k];
+    const done=mine.filter(e=>e.act===k&&e.type==='lesson').length;
+    tiles+=`<div class="tile" onclick="go('activity','${k}')">
+      <span class="em">${c.emoji}</span>${esc(c.name)}
+      <div class="small-txt" style="font-weight:400;margin-top:5px">${done} reflection${done===1?'':'s'} saved</div></div>`;
+  }
+  return `<div class="card">
+    <h2>Hi ${esc(ME.name.split(' ')[0])} 👋</h2>
+    <p>Pick the sport or activity you did today, choose your lesson and skill, then tell us how it went.
+    Only <strong>you</strong> and your PE teacher can see your answers.</p>
+    <button class="gold" onclick="go('myprogress')">📈 See my progress</button>
+  </div>
+  <div class="card"><h2>Choose your activity</h2><div class="grid">${tiles}</div></div>`;
+}
+
+function activityPage(){
+  const c=CURRICULUM[VIEW.act];
+  let list='';
+  c.lessons.forEach(l=>{
+    list+=`<button class="lesson-btn" onclick="go('lesson','${VIEW.act}',${l.n})">
+      <strong>Lesson ${l.n}: ${esc(l.t)}</strong><br>
+      <span class="small-txt">LI: ${esc(l.li)}</span></button>`;
+  });
+  return `<div class="card">
+    <button class="ghost small" onclick="go('home')">← Back to activities</button>
+    <h2 style="margin-top:12px">${c.emoji} ${esc(c.name)}</h2>
+    <p>${esc(c.desc)}</p>
+    <p class="small-txt"><strong>Es & Os:</strong> ${esc(c.eo)}</p>
+  </div>
+  <div class="card"><h2>Choose the lesson / skill you worked on</h2>
+    <label>Quick-pick from the drop-down menu</label>
+    <select id="skillPick" onchange="if(this.value)go('lesson','${VIEW.act}',+this.value)">
+      <option value="">— Select the skill you were working on —</option>
+      ${c.lessons.map(l=>`<option value="${l.n}">Lesson ${l.n} — ${esc(l.t)}</option>`).join('')}
+    </select>
+    <h3>…or tap a lesson button</h3>${list}
+  </div>
+  <div class="card">
+    <h2>🏁 Finished this block?</h2>
+    <p>When you have finished all your ${esc(c.name)} lessons, complete your end-of-activity reflection.</p>
+    <button class="gold" onclick="go('endblock','${VIEW.act}')">End of ${esc(c.name)} Reflection</button>
+  </div>`;
+}
+
+function rateRow(id,arr,label,help){
+  return `<label>${label}</label>${help?`<div class="small-txt">${help}</div>`:''}
+   <div class="rate" id="${id}">${arr.map((t,i)=>
+     `<button type="button" data-v="${i+1}" onclick="pick('${id}',this)">${esc(t)}</button>`).join('')}</div>`;
+}
+function pick(g,b){[...$(g).children].forEach(x=>x.classList.remove('on'));b.classList.add('on');}
+function getPick(g){const b=$(g).querySelector('.on');return b?+b.dataset.v:null;}
+function chipSet(id,btns){return `<div class="chips" id="${id}">${btns}</div>`;}
+function toggleChip(g,el){[...$(g).children].forEach(x=>x.classList.remove('on'));el.classList.add('on');}
+function getChip(g){const b=$(g).querySelector('.on');return b?b.dataset.v:null;}
+
+function lessonForm(){
+  const c=CURRICULUM[VIEW.act], l=c.lessons.find(x=>x.n===VIEW.lesson);
+  const scHTML=l.sc.map((s,i)=>`<div class="sc-item"><strong>SC ${i+1}:</strong> ${esc(s)}
+    ${chipSet('sc'+i,
+      `<span class="chip yes" data-v="Yes" onclick="toggleChip('sc${i}',this)">✅ Yes, I achieved it</span>
+       <span class="chip" data-v="Partly" onclick="toggleChip('sc${i}',this)">🟡 Almost / partly</span>
+       <span class="chip no" data-v="No" onclick="toggleChip('sc${i}',this)">🔴 Not yet</span>`)}
+    </div>`).join('');
+  const skillOpts=l.skills.map(s=>`<option>${esc(s)}</option>`).join('');
+  return `<div class="card">
+    <button class="ghost small" onclick="go('activity','${VIEW.act}')">← Back to ${esc(c.name)}</button>
+    <h2 style="margin-top:12px">${c.emoji} ${esc(c.name)} — Lesson ${l.n}: ${esc(l.t)}</h2>
+    <p><strong>Learning Intention (LI):</strong> ${esc(l.li)}</p>
+    <p class="small-txt"><strong>Challenge levels:</strong> ${esc(l.diff)}</p>
+  </div>
+
+  <div class="card">
+    <h2>1. Which skill were you working on?</h2>
+    <label>Choose your skill from the drop-down</label>
+    <select id="skill"><option value="">— Choose a skill —</option>
+      <option>${esc(l.t)} (main skill of the lesson)</option>${skillOpts}</select>
+  </div>
+
+  <div class="card">
+    <h2>2. Did you achieve the Success Criteria (SC)?</h2>
+    <p class="small-txt">Be honest — this helps your teacher help you.</p>
+    ${scHTML}
+    <label>Overall, did you meet today's success criteria?</label>
+    ${chipSet('scOverall',
+      `<span class="chip yes" data-v="Yes" onclick="toggleChip('scOverall',this)">✅ Yes</span>
+       <span class="chip" data-v="Mostly" onclick="toggleChip('scOverall',this)">🟡 Mostly</span>
+       <span class="chip no" data-v="Not yet" onclick="toggleChip('scOverall',this)">🔴 Not yet</span>`)}
+  </div>
+
+  <div class="card">
+    <h2>3. Grade yourself against the benchmarks</h2>
+    <div class="note">
+      <strong>L2:</strong> ${esc(l.L2)}<br>
+      <strong>L3:</strong> ${esc(l.L3)}<br>
+      <strong>L4:</strong> ${esc(l.L4)}
+    </div>
+    <label>Which level best describes you in this lesson?</label>
+    <select id="bench"><option value="">— Choose your level —</option>
+      ${BENCH.map(b=>`<option value="${b.v}">${esc(b.l)}</option>`).join('')}</select>
+    <label>How well did you do the actual skill today?</label>
+    ${chipSet('skillLevel',
+      `<span class="chip" data-v="Emerging" onclick="toggleChip('skillLevel',this)">🌱 Emerging</span>
+       <span class="chip" data-v="Developing" onclick="toggleChip('skillLevel',this)">🌿 Developing</span>
+       <span class="chip" data-v="Secure" onclick="toggleChip('skillLevel',this)">🌳 Secure</span>`)}
+  </div>
+
+  <div class="card">
+    <h2>4. My meta-skills &amp; behaviour</h2>
+    ${rateRow('rEffort',EFFORT,'💪 Effort in the lesson')}
+    ${rateRow('rOthers',SCALE5,'🤝 How well I worked with others')}
+    ${rateRow('rRespT',SCALE5,'🙋 Respect towards my teacher')}
+    ${rateRow('rRespP',SCALE5,'👫 Respect towards other pupils')}
+    ${rateRow('rRespE',SCALE5,'🎽 Respect for the equipment')}
+    ${rateRow('rBehave',SCALE5,'🧠 My behaviour','1 very poor · 2 poor · 3 ok · 4 good · 5 excellent')}
+    ${rateRow('rEnjoy',ENJOY,'😀 How much I enjoyed the lesson')}
+    ${rateRow('rConf',SCALE5,'⭐ My confidence in this skill')}
+  </div>
+
+  <div class="card">
+    <h2>5. My thoughts</h2>
+    <label>⭐ One thing I did really well today</label>
+    <textarea id="tGood" placeholder="e.g. I kept my head up when dribbling"></textarea>
+    <label>🎯 One thing I need to work on next time</label>
+    <textarea id="tWork" placeholder="e.g. weight of my passes over longer distances"></textarea>
+    <label>💡 Anything else you'd like your teacher to know? (optional)</label>
+    <textarea id="tNote"></textarea>
+    <div id="lmsg2"></div>
+    <div class="row" style="margin-top:14px">
+      <button onclick="saveLesson()">💾 Save my reflection</button>
+      <button class="ghost" onclick="go('activity','${VIEW.act}')">Cancel</button>
+    </div>
+  </div>`;
+}
+
+function saveLesson(){
+  const c=CURRICULUM[VIEW.act], l=c.lessons.find(x=>x.n===VIEW.lesson);
+  const skill=$('skill').value;
+  if(!skill){$('lmsg2').innerHTML='<div class="err">Please choose the skill you were working on.</div>';window.scrollTo(0,0);return;}
+  const scRes=l.sc.map((s,i)=>({sc:s,result:getChip('sc'+i)}));
+  const e={
+    id:uid(),type:'lesson',pupilId:ME.id,pupilName:ME.name,cls:ME.cls,
+    act:VIEW.act,actName:c.name,lesson:l.n,lessonTitle:l.t,li:l.li,skill,
+    scResults:scRes,scOverall:getChip('scOverall'),
+    benchmark:$('bench').value,skillLevel:getChip('skillLevel'),
+    effort:getPick('rEffort'),others:getPick('rOthers'),respectTeacher:getPick('rRespT'),
+    respectPupils:getPick('rRespP'),respectEquip:getPick('rRespE'),
+    behaviour:getPick('rBehave'),enjoyment:getPick('rEnjoy'),confidence:getPick('rConf'),
+    good:$('tGood').value.trim(),work:$('tWork').value.trim(),note:$('tNote').value.trim(),
+    date:new Date().toISOString()
+  };
+  const all=DB.get('entries',[]);all.push(e);DB.set('entries',all);
+  alert('✅ Great work! Your reflection has been saved.');
+  go('activity',VIEW.act);
+}
+
+function endBlockForm(){
+  const c=CURRICULUM[VIEW.act];
+  return `<div class="card">
+    <button class="ghost small" onclick="go('activity','${VIEW.act}')">← Back</button>
+    <h2 style="margin-top:12px">🏁 End of ${esc(c.name)} Reflection</h2>
+    <p>You've finished your block of ${esc(c.name)}. Think back over <em>all</em> the lessons.</p>
+  </div>
+  <div class="card">
+    <h2>My learning across the block</h2>
+    <label>💪 My strengths — what am I good at in ${esc(c.name)}?</label>
+    <textarea id="bStr"></textarea>
+    <label>🎯 My development needs — what do I still find tricky?</label>
+    <textarea id="bDev"></textarea>
+    <label>🚀 If I do ${esc(c.name)} again, I will work on…</label>
+    <textarea id="bNext"></textarea>
+    <label>📈 The biggest improvement I made was…</label>
+    <textarea id="bImp"></textarea>
+    <label>Overall level I think I reached in this block</label>
+    <select id="bBench"><option value="">— Choose your level —</option>
+      ${BENCH.map(b=>`<option value="${b.v}">${esc(b.l)}</option>`).join('')}</select>
+  </div>
+  <div class="card">
+    <h2>How I was across the whole block</h2>
+    ${rateRow('bEffort',EFFORT,'💪 My effort levels')}
+    ${rateRow('bOthers',SCALE5,'🤝 How I worked with others')}
+    ${rateRow('bRespect',SCALE5,'👫 How respectful I was to my classmates &amp; teacher')}
+    ${rateRow('bBehave',SCALE5,'🧠 My behaviour','1 very poor · 2 poor · 3 ok · 4 good · 5 excellent')}
+    ${rateRow('bEnjoy',ENJOY,'😀 How much I enjoyed taking part')}
+    <label>Would you choose this activity again?</label>
+    ${chipSet('bAgain',
+      `<span class="chip yes" data-v="Definitely" onclick="toggleChip('bAgain',this)">👍 Definitely</span>
+       <span class="chip" data-v="Maybe" onclick="toggleChip('bAgain',this)">🤔 Maybe</span>
+       <span class="chip no" data-v="Probably not" onclick="toggleChip('bAgain',this)">👎 Probably not</span>`)}
+    <div style="margin-top:14px"><button onclick="saveBlock()">💾 Save my end-of-activity reflection</button></div>
+  </div>`;
+}
+function saveBlock(){
+  const c=CURRICULUM[VIEW.act];
+  const e={id:uid(),type:'block',pupilId:ME.id,pupilName:ME.name,cls:ME.cls,
+    act:VIEW.act,actName:c.name,
+    strengths:$('bStr').value.trim(),development:$('bDev').value.trim(),
+    nextTime:$('bNext').value.trim(),improvement:$('bImp').value.trim(),
+    benchmark:$('bBench').value,effort:getPick('bEffort'),others:getPick('bOthers'),
+    respect:getPick('bRespect'),behaviour:getPick('bBehave'),enjoyment:getPick('bEnjoy'),
+    again:getChip('bAgain'),date:new Date().toISOString()};
+  const all=DB.get('entries',[]);all.push(e);DB.set('entries',all);
+  alert('🌟 Brilliant — your end-of-activity reflection is saved.');
+  go('home');
+}
+
+function myProgress(){
+  const mine=DB.get('entries',[]).filter(e=>e.pupilId===ME.id)
+    .sort((a,b)=>b.date.localeCompare(a.date));
+  if(!mine.length) return `<div class="card"><button class="ghost small" onclick="go('home')">← Back</button>
+    <h2 style="margin-top:12px">📈 My Progress</h2><p>You haven't saved any reflections yet.</p></div>`;
+  const avg=k=>{const v=mine.filter(e=>e[k]).map(e=>e[k]);return v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1):'–';};
+  const rows=mine.map(e=>e.type==='lesson'
+    ?`<tr><td>${new Date(e.date).toLocaleDateString('en-GB')}</td><td>${esc(e.actName)}</td>
+      <td>L${e.lesson} ${esc(e.lessonTitle)}</td><td>${esc(e.skill)}</td>
+      <td>${esc(e.scOverall||'–')}</td><td>${esc(e.benchmark||'–')}</td><td>${e.effort||'–'}</td></tr>`
+    :`<tr style="background:#fff8e1"><td>${new Date(e.date).toLocaleDateString('en-GB')}</td>
+      <td>${esc(e.actName)}</td><td colspan="3"><strong>END OF BLOCK REFLECTION</strong></td>
+      <td>${esc(e.benchmark||'–')}</td><td>${e.effort||'–'}</td></tr>`).join('');
+  return `<div class="card"><button class="ghost small" onclick="go('home')">← Back</button>
+    <h2 style="margin-top:12px">📈 My Progress</h2>
+    <div class="grid">
+      <div class="tile">💪 Average effort<br><span style="font-size:26px">${avg('effort')}/5</span></div>
+      <div class="tile">😀 Average enjoyment<br><span style="font-size:26px">${avg('enjoyment')}/5</span></div>
+      <div class="tile">🧠 Average behaviour<br><span style="font-size:26px">${avg('behaviour')}/5</span></div>
+      <div class="tile">📝 Reflections<br><span style="font-size:26px">${mine.length}</span></div>
+    </div></div>
+  <div class="card"><h2>Everything I've recorded</h2>
+   <div style="overflow-x:auto"><table>
+   <tr><th>Date</th><th>Activity</th><th>Lesson</th><th>Skill</th><th>SC met?</th><th>Level</th><th>Effort</th></tr>
+   ${rows}</table></div></div>`;
+}
+
+/* ============================================================
+   6. TEACHER AREA (hidden from pupils)
+   ============================================================ */
+let TTAB='overview', TFILT={cls:'',act:'',pupil:''};
+function teacherPage(){
+  const myClasses=ME.classes||[];
+  const pupils=DB.get('users',[]).filter(u=>u.role==='pupil'&&myClasses.includes(u.cls));
+  const ids=pupils.map(p=>p.id);
+  let ent=DB.get('entries',[]).filter(e=>ids.includes(e.pupilId));
+  if(TFILT.cls)   ent=ent.filter(e=>e.cls===TFILT.cls);
+  if(TFILT.act)   ent=ent.filter(e=>e.act===TFILT.act);
+  if(TFILT.pupil) ent=ent.filter(e=>e.pupilId===TFILT.pupil);
+  ent.sort((a,b)=>b.date.localeCompare(a.date));
+
+  const head=`<div class="card">
+    <h2>👩‍🏫 Teacher Dashboard — ${esc(ME.name)}</h2>
+    <p class="small-txt">You can only see pupils in <strong>your own classes</strong>: ${myClasses.join(', ')||'none assigned'}.
+    Pupils can never see each other's responses.</p>
+    <div class="tabs">
+      <button class="${TTAB==='overview'?'on':''}" onclick="TTAB='overview';render()">Overview</button>
+      <button class="${TTAB==='entries'?'on':''}"  onclick="TTAB='entries';render()">Lesson Reflections</button>
+      <button class="${TTAB==='blocks'?'on':''}"   onclick="TTAB='blocks';render()">End-of-Block</button>
+      <button class="${TTAB==='pupils'?'on':''}"   onclick="TTAB='pupils';render()">My Pupils</button>
+    </div>
+    <div class="row">
+      <div style="flex:1;min-width:150px"><label>Class</label>
+        <select onchange="TFILT.cls=this.value;render()">
+        <option value="">All my classes</option>
+        ${myClasses.map(c=>`<option ${TFILT.cls===c?'selected':''}>${c}</option>`).join('')}</select></div>
+      <div style="flex:1;min-width:150px"><label>Activity</label>
+        <select onchange="TFILT.act=this.value;render()"><option value="">All activities</option>
+        ${Object.keys(CURRICULUM).map(k=>`<option value="${k}" ${TFILT.act===k?'selected':''}>${CURRICULUM[k].name}</option>`).join('')}</select></div>
+      <div style="flex:1;min-width:150px"><label>Pupil</label>
+        <select onchange="TFILT.pupil=this.value;render()"><option value="">All pupils</option>
+        ${pupils.map(p=>`<option value="${p.id}" ${TFILT.pupil===p.id?'selected':''}>${esc(p.name)} (${p.cls})</option>`).join('')}</select></div>
+    </div>
+  </div>`;
+
+  if(TTAB==='overview'){
+    const L=ent.filter(e=>e.type==='lesson');
+    const avg=k=>{const v=L.filter(e=>e[k]).map(e=>e[k]);return v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1):'–';};
+    const flags=L.filter(e=>(e.behaviour&&e.behaviour<=2)||(e.effort&&e.effort<=2)||e.scOverall==='Not yet');
+    return head+`<div class="card"><h2>Class snapshot</h2><div class="grid">
+      <div class="tile">Pupils<br><span style="font-size:26px">${pupils.length}</span></div>
+      <div class="tile">Lesson reflections<br><span style="font-size:26px">${L.length}</span></div>
+      <div class="tile">Avg effort<br><span style="font-size:26px">${avg('effort')}/5</span></div>
+      <div class="tile">Avg behaviour<br><span style="font-size:26px">${avg('behaviour')}/5</span></div>
+      <div class="tile">Avg enjoyment<br><span style="font-size:26px">${avg('enjoyment')}/5</span></div>
+      <div class="tile">Avg working with others<br><span style="font-size:26px">${avg('others')}/5</span></div>
+    </div></div>
+    <div class="card"><h2>⚠️ Pupils who may need support</h2>
+    ${flags.length?`<table><tr><th>Pupil</th><th>Activity / Lesson</th><th>SC</th><th>Effort</th><th>Behaviour</th></tr>
+      ${flags.map(e=>`<tr><td>${esc(e.pupilName)}</td><td>${esc(e.actName)} L${e.lesson}</td>
+      <td>${esc(e.scOverall||'–')}</td><td>${e.effort||'–'}</td><td>${e.behaviour||'–'}</td></tr>`).join('')}</table>`
+      :'<div class="ok">No concerns flagged.</div>'}</div>`;
+  }
+
+  if(TTAB==='entries'){
+    const L=ent.filter(e=>e.type==='lesson');
+    return head+`<div class="card"><h2>Lesson Reflections (${L.length})</h2>
+      <button class="small gold" onclick="exportCSV()">⬇ Export to CSV</button>
+      ${L.length?L.map(e=>`<div class="card" style="background:var(--sky)">
+        <strong>${esc(e.pupilName)}</strong> (${esc(e.cls||'')}) — ${new Date(e.date).toLocaleString('en-GB')}<br>
+        <strong>${esc(e.actName)} • Lesson ${e.lesson}: ${esc(e.lessonTitle)}</strong><br>
+        <em>Skill worked on:</em> ${esc(e.skill)}<br>
+        <em>SC overall:</em> ${esc(e.scOverall||'–')} &nbsp;|&nbsp;
+        <em>Benchmark:</em> ${esc(e.benchmark||'–')} &nbsp;|&nbsp;
+        <em>Skill level:</em> ${esc(e.skillLevel||'–')}<br>
+        <div class="small-txt">${(e.scResults||[]).map((s,i)=>`SC${i+1} ${esc(s.result||'–')}`).join(' • ')}</div>
+        <div class="small-txt">Effort ${e.effort||'–'} • Others ${e.others||'–'} • Respect T${e.respectTeacher||'–'}/P${e.respectPupils||'–'}/E${e.respectEquip||'–'} •
+        Behaviour ${e.behaviour||'–'} • Enjoyment ${e.enjoyment||'–'} • Confidence ${e.confidence||'–'}</div>
+        ${e.good?`<div><strong>Did well:</strong> ${esc(e.good)}</div>`:''}
+        ${e.work?`<div><strong>To work on:</strong> ${esc(e.work)}</div>`:''}
+        ${e.note?`<div><strong>Note to teacher:</strong> ${esc(e.note)}</div>`:''}
+      </div>`).join(''):'<p>No reflections match your filters.</p>'}</div>`;
+  }
+
+  if(TTAB==='blocks'){
+    const B=ent.filter(e=>e.type==='block');
+    return head+`<div class="card"><h2>End-of-Block Reflections (${B.length})</h2>
+      ${B.length?B.map(e=>`<div class="card" style="background:#fff8e1">
+        <strong>${esc(e.pupilName)}</strong> (${esc(e.cls||'')}) — ${esc(e.actName)} —
+        ${new Date(e.date).toLocaleDateString('en-GB')}<br>
+        <em>Overall level:</em> ${esc(e.benchmark||'–')}<br>
+        <strong>Strengths:</strong> ${esc(e.strengths||'–')}<br>
+        <strong>Development needs:</strong> ${esc(e.development||'–')}<br>
+        <strong>Next time:</strong> ${esc(e.nextTime||'–')}<br>
+        <strong>Biggest improvement:</strong> ${esc(e.improvement||'–')}<br>
+        <div class="small-txt">Effort ${e.effort||'–'} • Working with others ${e.others||'–'} •
+        Respect ${e.respect||'–'} • Behaviour ${e.behaviour||'–'} • Enjoyment ${e.enjoyment||'–'} •
+        Choose again: ${esc(e.again||'–')}</div></div>`).join(''):'<p>No end-of-block reflections yet.</p>'}</div>`;
+  }
+
+  // pupils tab
+  return head+`<div class="card"><h2>My Pupils</h2>
+    <table><tr><th>Name</th><th>Username</th><th>Class</th><th>Lesson refs</th><th>Block refs</th></tr>
+    ${pupils.map(p=>{const all=DB.get('entries',[]).filter(e=>e.pupilId===p.id);
+      return `<tr><td>${esc(p.name)}</td><td>${esc(p.user)}</td><td>${esc(p.cls)}</td>
+      <td>${all.filter(e=>e.type==='lesson').length}</td>
+      <td>${all.filter(e=>e.type==='block').length}</td></tr>`}).join('')}</table>
+    <div class="note">Need a password reset or a new pupil added? Contact your Administrator.</div></div>`;
+}
+
+function exportCSV(){
+  const myClasses=ME.classes||[];
+  const ids=DB.get('users',[]).filter(u=>u.role==='pupil'&&myClasses.includes(u.cls)).map(u=>u.id);
+  const rows=DB.get('entries',[]).filter(e=>ids.includes(e.pupilId)&&e.type==='lesson');
+  const head=['Date','Pupil','Class','Activity','Lesson','Title','Skill','SC Overall','Benchmark','Skill Level',
+    'Effort','Others','RespectTeacher','RespectPupils','RespectEquip','Behaviour','Enjoyment','Confidence','DidWell','ToWorkOn'];
+  const csv=[head.join(',')].concat(rows.map(e=>[
+    new Date(e.date).toLocaleDateString('en-GB'),e.pupilName,e.cls,e.actName,e.lesson,e.lessonTitle,e.skill,
+    e.scOverall,e.benchmark,e.skillLevel,e.effort,e.others,e.respectTeacher,e.respectPupils,e.respectEquip,
+    e.behaviour,e.enjoyment,e.confidence,e.good,e.work
+  ].map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(','))).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='PE_Reflections.csv';a.click();
+}
+
+/* ============================================================
+   7. ADMIN AREA
+   ============================================================ */
+function adminPage(){
+  const users=DB.get('users',[]);
+  const rows=users.map(u=>`<tr>
+    <td>${esc(u.name)}</td><td>${esc(u.user)}</td><td>${esc(u.role)}</td>
+    <td>${esc(u.role==='teacher'?(u.classes||[]).join(', '):(u.cls||''))}</td>
+    <td class="row">
+      <button class="small ghost" onclick="resetPw('${u.id}')">Reset password</button>
+      ${u.id!==ME.id?`<button class="small danger" onclick="delUser('${u.id}')">Delete</button>`:''}
+    </td></tr>`).join('');
+  return `<div class="card"><h2>🛠 Administrator Area</h2>
+    <p class="small-txt">Add or remove teachers and pupils, reset passwords and manage classes.</p></div>
+  <div class="card"><h2>Add a new user</h2>
+    <div class="row">
+      <div style="flex:1;min-width:150px"><label>Full name</label><input id="nName"></div>
+      <div style="flex:1;min-width:150px"><label>Username</label><input id="nUser"></div>
+      <div style="flex:1;min-width:150px"><label>Password</label><input id="nPass" value="Welcome123"></div>
+      <div style="flex:1;min-width:150px"><label>Role</label>
+        <select id="nRole"><option value="pupil">Pupil</option><option value="teacher">Teacher</option>
+        <option value="admin">Administrator</option></select></div>
+      <div style="flex:1;min-width:150px"><label>Class (pupil) / Classes comma-separated (teacher)</label><input id="nCls" placeholder="1A1 or 1A1,1B2"></div>
+    </div>
+    <div id="amsg"></div>
+    <div style="margin-top:12px"><button onclick="addUser()">➕ Add user</button></div>
+  </div>
+  <div class="card"><h2>All users (${users.length})</h2>
+    <div style="overflow-x:auto"><table>
+    <tr><th>Name</th><th>Username</th><th>Role</th><th>Class(es)</th><th>Actions</th></tr>${rows}</table></div>
+  </div>
+  <div class="card"><h2>Data tools</h2>
+    <div class="row">
+      <button class="ghost" onclick="backup()">⬇ Backup all data (JSON)</button>
+      <button class="danger" onclick="wipe()">🗑 Delete ALL reflection data</button>
+    </div>
+    <div class="note">Backups let you move data to another device. Deleting reflections cannot be undone.</div>
+  </div>`;
+}
+function addUser(){
+  const n=$('nName').value.trim(),u=$('nUser').value.trim(),p=$('nPass').value,
+        r=$('nRole').value,c=$('nCls').value.trim();
+  if(!n||!u||!p){$('amsg').innerHTML='<div class="err">Please fill in name, username and password.</div>';return;}
+  const users=DB.get('users',[]);
+  if(users.some(x=>x.user.toLowerCase()===u.toLowerCase())){
+    $('amsg').innerHTML='<div class="err">That username already exists.</div>';return;}
+  const nu={id:uid(),role:r,user:u,pass:p,name:n};
+  if(r==='teacher') nu.classes=c?c.split(',').map(s=>s.trim()).filter(Boolean):[];
+  if(r==='pupil')   nu.cls=c;
+  users.push(nu);DB.set('users',users);render();
+}
+function resetPw(id){
+  const np=prompt('Enter the new password for this user:','Welcome123');
+  if(!np)return;
+  const users=DB.get('users',[]);const u=users.find(x=>x.id===id);u.pass=np;DB.set('users',users);
+  alert('Password reset for '+u.name);
+}
+function delUser(id){
+  const users=DB.get('users',[]);const u=users.find(x=>x.id===id);
+  if(!confirm('Delete '+u.name+'? Their saved reflections will also be removed.'))return;
+  DB.set('users',users.filter(x=>x.id!==id));
+  DB.set('entries',DB.get('entries',[]).filter(e=>e.pupilId!==id));
+  render();
+}
+function backup(){
+  const data={users:DB.get('users',[]),entries:DB.get('entries',[])};
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  a.download='PE_Tracker_Backup.json';a.click();
+}
+function wipe(){
+  if(confirm('Delete every pupil reflection? This cannot be undone.')){DB.set('entries',[]);alert('All reflections deleted.');render();}
+}
+
+render();
+</script>
+</body>
+</html>
