@@ -635,16 +635,7 @@ function loginPage(){
   <div id="lmsg"></div>
   <div style="margin-top:14px"><button onclick="doLogin()">Log in</button></div>
  </div>
- <div class="card">
-  <h3>Demo logins (change these later in the Admin area)</h3>
-  <table>
-   <tr><th>Role</th><th>Username</th><th>Password</th></tr>
-   <tr><td>Administrator</td><td>admin</td><td>Admin123</td></tr>
-   <tr><td>Teacher</td><td>tmurray</td><td>Teach123</td></tr>
-   <tr><td>Teacher</td><td>jsmith</td><td>Teach123</td></tr>
-   <tr><td>Pupil</td><td>ajones</td><td>Pupil123</td></tr>
-  </table>
- </div>`;
+;
 }
 function doLogin(){
   const u=$('lu').value.trim().toLowerCase(), p=$('lp').value;
