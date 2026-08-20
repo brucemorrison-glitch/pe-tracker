@@ -869,15 +869,35 @@ function myProgress(){
   const mine=DB.get('entries',[]).filter(e=>e.pupilId===ME.id)
     .sort((a,b)=>b.date.localeCompare(a.date));
   if(!mine.length) return `<div class="card"><button class="ghost small" onclick="go('home')">← Back</button>
-    <h2 style="margin-top:12px">📈 My Progress</h2><p>You haven't saved any reflections yet.</p></div>`;
+    <h2 style="margin-top:12px">📈 My Progress</h2><p>You haven't saved any reflections yet. Complete your first reflection after a PE lesson!</p></div>`;
   const avg=k=>{const v=mine.filter(e=>e[k]).map(e=>e[k]);return v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1):'–';};
-  const rows=mine.map(e=>e.type==='lesson'
-    ?`<tr><td>${new Date(e.date).toLocaleDateString('en-GB')}</td><td>${esc(e.actName)}</td>
-      <td>L${e.lesson} ${esc(e.lessonTitle)}</td><td>${esc(e.skill)}</td>
-      <td>${esc(e.scOverall||'–')}</td><td>${esc(e.benchmark||'–')}</td><td>${e.effort||'–'}</td></tr>`
-    :`<tr style="background:#fff8e1"><td>${new Date(e.date).toLocaleDateString('en-GB')}</td>
-      <td>${esc(e.actName)}</td><td colspan="3"><strong>END OF BLOCK REFLECTION</strong></td>
-      <td>${esc(e.benchmark||'–')}</td><td>${e.effort||'–'}</td></tr>`).join('');
+  const cards=mine.map(e=>e.type==='lesson'
+    ?`<div class="card" style="background:var(--sky)">
+        <strong>${esc(e.actName)}</strong> — ${new Date(e.date).toLocaleString('en-GB')}<br>
+        <strong>Lesson ${e.lesson}: ${esc(e.lessonTitle)}</strong><br>
+        <em>Skill worked on:</em> ${esc(e.skill)}<br>
+        <em>SC overall:</em> ${esc(e.scOverall||'–')} &nbsp;|&nbsp;
+        <em>Benchmark:</em> ${esc(e.benchmark||'–')} &nbsp;|&nbsp;
+        <em>Skill level:</em> ${esc(e.skillLevel||'–')}<br>
+        <div class="small-txt">${(e.scResults||[]).map((s,i)=>'SC'+(i+1)+' '+esc(s.result||'–')).join(' • ')}</div>
+        <div class="small-txt">Effort ${e.effort||'–'} • Others ${e.others||'–'} • Respect T${e.respectTeacher||'–'}/P${e.respectPupils||'–'}/E${e.respectEquip||'–'} •
+        Behaviour ${e.behaviour||'–'} • Enjoyment ${e.enjoyment||'–'} • Confidence ${e.confidence||'–'}</div>
+        ${e.good?'<div><strong>Did well:</strong> '+esc(e.good)+'</div>':''}
+        ${e.work?'<div><strong>To work on:</strong> '+esc(e.work)+'</div>':''}
+        ${e.note?'<div><strong>My note:</strong> '+esc(e.note)+'</div>':''}
+      </div>`
+    :`<div class="card" style="background:#fff8e1">
+        <strong>${esc(e.actName)}</strong> — ${new Date(e.date).toLocaleDateString('en-GB')}<br>
+        <strong>🏁 END OF BLOCK REFLECTION</strong><br>
+        <em>Overall level:</em> ${esc(e.benchmark||'–')}<br>
+        <strong>My strengths:</strong> ${esc(e.strengths||'–')}<br>
+        <strong>Development needs:</strong> ${esc(e.development||'–')}<br>
+        <strong>Next time I will work on:</strong> ${esc(e.nextTime||'–')}<br>
+        <strong>Biggest improvement:</strong> ${esc(e.improvement||'–')}<br>
+        <div class="small-txt">Effort ${e.effort||'–'} • Working with others ${e.others||'–'} •
+        Respect ${e.respect||'–'} • Behaviour ${e.behaviour||'–'} • Enjoyment ${e.enjoyment||'–'} •
+        Choose again: ${esc(e.again||'–')}</div>
+      </div>`).join('');
   return `<div class="card"><button class="ghost small" onclick="go('home')">← Back</button>
     <h2 style="margin-top:12px">📈 My Progress</h2>
     <div class="grid">
@@ -886,12 +906,8 @@ function myProgress(){
       <div class="tile">🧠 Average behaviour<br><span style="font-size:26px">${avg('behaviour')}/5</span></div>
       <div class="tile">📝 Reflections<br><span style="font-size:26px">${mine.length}</span></div>
     </div></div>
-  <div class="card"><h2>Everything I've recorded</h2>
-   <div style="overflow-x:auto"><table>
-   <tr><th>Date</th><th>Activity</th><th>Lesson</th><th>Skill</th><th>SC met?</th><th>Level</th><th>Effort</th></tr>
-   ${rows}</table></div></div>`;
+  <div class="card"><h2>My Reflections</h2>${cards}</div>`;
 }
-
 /* ============================================================
    6. TEACHER AREA (hidden from pupils)
    ============================================================ */
@@ -1089,3 +1105,4 @@ render();
 </script>
 </body>
 </html>
+Update pupil progress view to match teacher view
